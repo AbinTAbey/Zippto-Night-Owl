@@ -27,13 +27,14 @@ def verify(db,script,save):
     checks=[('Post night orders',len(nights),result.orders),('Post night total contribution',cm,result.total_margin),('ITT conversion difference',delta,effect['Night conversion']),('Fulfilled gross GMV',d.gmv.sum(),db.execute('select sum(gmv) from fact').fetchone()[0])]
     f=pd.read_parquet('data/clean/fact.parquet')
     night_mask=(f.week>0)&(f.band=='00-04')
+    assert pd.read_parquet('data/clean/store_nights.parquet').orders.sum()==night_mask.sum()
     f['brief_margin']=costs['gross_margin_on_goods']*(f.gmv-f.discount)+f.delivery_fee-f.rider_cost-f.packaging
     f.loc[night_mask,'brief_margin']-=fixed/night_mask.sum()
     for filters in [(None,None,None,None),('Mumbai','00-04',1,'control'),('Bengaluru','10-16',0,None),('Hyderabad','00-04',-7,None)]:
         sub=f
         for col,v in zip(['city','band','week','experiment_group'],filters):
             if v is not None: sub=sub[sub[col]==v]
-        args=['data/clean/fact.parquet','data/clean/store_nights.parquet']+[a for v in filters for a in (v,v)]
+        args=['data/clean/fact.parquet',*[a for v in filters for a in (v,v)],'data/clean/store_nights.parquet']
         actual=db.execute(script('kpis'),args).fetchone()
         freq=sub.customer_id.value_counts()
         expected=[len(sub),sub.gmv.sum(),sub.gmv.mean(),sub.variable_margin.mean(),(freq>=2).mean(),(sub.delivered_minutes<=sub.promised_minutes).mean(),sub.brief_margin.mean()]

@@ -19,7 +19,7 @@ for col,title in zip(fields,['City','Hour band (IST)','Launch-relative week','Ex
         values=['Day',*values]
     choices.append(st.sidebar.selectbox(title,[None,*values],format_func=lambda x:'All' if x is None else str(x)))
 args=[file]+[item for value in choices for item in (value,value)]
-metrics=conn.execute((ROOT/'sql/kpis.sql').read_text(),[file,str(ROOT/'data/clean/store_nights.parquet'),*args[1:]]).fetchone()
+metrics=conn.execute((ROOT/'sql/kpis.sql').read_text(),[*args,str(ROOT/'data/clean/store_nights.parquet')]).fetchone()
 for tile,label,val,fmt in zip(st.columns(6),['Orders','GMV (INR)','AOV (INR)','Margin / order (before shifts)','Repeat rate','On time'],metrics,[',.0f',',.0f',',.2f',',.2f','.1%','.1%']):
     help_text=('Includes refund reversals and excludes store shifts. The refund-adjusted post-launch night margin is INR -24.36 per order after store costs.' if label.startswith('Margin') else None)
     tile.metric(label,'—' if val is None else format(val,fmt),help=help_text)

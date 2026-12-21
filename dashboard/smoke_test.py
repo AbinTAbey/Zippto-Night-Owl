@@ -9,8 +9,9 @@ assert [s.label for s in app.selectbox]==['City','Hour band (IST)','Launch-relat
 assert app.metric[3].label=='Margin / order (before shifts)'
 assert app.expander[0].label=='Inspect individual orders'
 def check(values):
-    args=[str(root/'data/clean'/filename) for filename in ('fact.parquet','store_nights.parquet')]
+    args=[str(root/'data/clean/fact.parquet')]
     args.extend(x for v in values for x in (v,v))
+    args.append(str(root/'data/clean/store_nights.parquet'))
     with duckdb.connect() as db:
         expected=db.execute((root/'sql/kpis.sql').read_text(),args).fetchone()
     display=['—' if x is None else format(x,fmt) for x,fmt in zip(expected[:6],[',.0f',',.0f',',.2f',',.2f','.1%','.1%'],strict=True)]
