@@ -1,0 +1,16 @@
+# Walkthrough
+## Why normalize before deduplication?
+Equivalent app and legacy records differ by 05:30 on their raw clocks. Removing exact repeats alone leaves 2,569 semantic extras. Normalize city and time, collapse identical business fields, then require unique IDs. Across the launch boundary, creation-time night orders rise from zero to 29,343. Delivery crossing midnight never switches the cohort.
+## Worked delivery O0165463
+Store SHYD03 fulfilled 29 night deliveries on 2026-09-30. Its INR 2,300.00 shift therefore contributed INR 79.31 of cost to this delivery.
+
+Hyderabad, 2026-09-30 01:05:34 IST. Gross 273.44 less discount 41.02 less linked refund 87.50 yields net goods sales 144.92. Multiply by 22% for 31.88. Reference fee 25.00 less waiver 25.00 yields collected fee 0.00. Deduct rider 58.00 and packaging 7.00 for -33.12 before fixed costs. Charge 79.31 for its share of the shift: contribution -112.43. Full precision is retained until display. See report/worked_order.csv.
+## How could the experiment be wrong?
+- SRM and baseline selection: check report/assignment.csv city and overall, plus pre_orders and pre_gmv in experiment.csv. Equal counts do not prove unobserved balance. Use all assigned users including zero-order users.
+- Contamination: no dual-arm IDs or night fee/arm mismatches. Shared households, spillovers and store congestion are unobserved.
+- Novelty: weekly conversion slope declines. There is no follow-up beyond eight weeks. Weekly intervals are pointwise; primary inference is cumulative night conversion.
+- Selection and power: AOV is order-weighted. Resample-equivalent delta inference clusters on user. Conditional baskets may change composition. City slices are smaller and exploratory. Secondary p-values are unadjusted.
+- Substitution: day orders show +0.03 (95% CI -0.03 to +0.09) per assigned user; pre/post daytime difference-in-differences is +0.04 (95% CI -0.01 to +0.09). Neither resolves small displacement.
+- Accounting: fixed shares change with volume and interference. Compare all-hours variable margin at fixed capacity. Cost changes at scale could alter the decision.
+- Measurement: delivery duration proxies for on-time, with no actual delivery timestamps, sessions, inventory, ordered items or promo master. Fulfilled-user conversion includes supply failures. Stockout-adjusted demand and offer exposure cannot be identified.
+- Source trace: sql/clean.sql, sql/users.sql, sql/weekly.sql, report/cleaning_log.csv, report/time_check.csv and src/experiment.py.
