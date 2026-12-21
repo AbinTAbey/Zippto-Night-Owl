@@ -26,15 +26,18 @@ def verify(db,script,save):
     effect=pd.read_csv('report/experiment.csv').set_index('metric').effect
     checks=[('Post night orders',len(nights),result.orders),('Post night total contribution',cm,result.total_margin),('ITT conversion difference',delta,effect['Night conversion']),('Fulfilled gross GMV',d.gmv.sum(),db.execute('select sum(gmv) from fact').fetchone()[0])]
     f=pd.read_parquet('data/clean/fact.parquet')
+    night_mask=(f.week>0)&(f.band=='00-04')
+    f['brief_margin']=costs['gross_margin_on_goods']*(f.gmv-f.discount)+f.delivery_fee-f.rider_cost-f.packaging
+    f.loc[night_mask,'brief_margin']-=fixed/night_mask.sum()
     for filters in [(None,None,None,None),('Mumbai','00-04',1,'control'),('Bengaluru','10-16',0,None),('Hyderabad','00-04',-7,None)]:
         sub=f
         for col,v in zip(['city','band','week','experiment_group'],filters):
             if v is not None: sub=sub[sub[col]==v]
-        args=['data/clean/fact.parquet']+[a for v in filters for a in (v,v)]
+        args=['data/clean/fact.parquet','data/clean/store_nights.parquet']+[a for v in filters for a in (v,v)]
         actual=db.execute(script('kpis'),args).fetchone()
         freq=sub.customer_id.value_counts()
-        expected=[len(sub),sub.gmv.sum(),sub.gmv.mean(),sub.variable_margin.mean(),(freq>=2).mean(),(sub.delivered_minutes<=sub.promised_minutes).mean()]
-        for metric,x,y in zip(['orders','gmv','aov','margin','repeat','SLA'],expected,actual):
+        expected=[len(sub),sub.gmv.sum(),sub.gmv.mean(),sub.variable_margin.mean(),(freq>=2).mean(),(sub.delivered_minutes<=sub.promised_minutes).mean(),sub.brief_margin.mean()]
+        for metric,x,y in zip(['orders','gmv','aov','margin','repeat','SLA','brief margin'],expected,actual,strict=True):
             checks.append([str(filters)+' '+metric,x,np.nan if y is None else y])
     qa=pd.DataFrame(checks,columns=['check','independent_pandas','sql'])
     qa['passed']=np.isclose(qa.independent_pandas,qa.sql,atol=1e-6,rtol=1e-10,equal_nan=True)

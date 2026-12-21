@@ -1,8 +1,8 @@
 # AI verification journal
-- Inspected the archive directly. Seven inputs, no questions, item table or promo master. Kept the twelve question slots open at the owner's request.
-- Examined repeated IDs before picking a keep rule. Raw variants differ in city spelling and timestamp representation. The pipeline asserts semantic agreement after normalization.
-- Checked signed refund magnitudes against their parents. Most are partial, so the model uses the observed adjustment rather than reversing the whole sale.
-- Real implementation mistake: the first profiling run tried fetchone() on a DuckDB 2 relation. It stopped before producing findings. Switched scalar reads to the executed cursor and reran the pipeline.
-- Built the economics at order grain and independently reconstructed post-night orders, total contribution, conversion lift and delivered GMV in pandas from the raw CSVs. report/qa.csv records both estimates.
-- Tested dashboard measures against pandas under four filter combinations, including an empty pre-launch night selection. Checked all scheduled store-night expenses against allocated costs.
-- Compared allocated and variable experiment margin because common fixed costs can make an extra order look more expensive than it is. The two measures answer different decisions.
+
+Dataset v1.1 added the questions and a README. The data files are unchanged.
+
+- The first profiling run called `fetchone()` on a DuckDB 2 relation and stopped. I switched scalar reads to the executed cursor and reran the pipeline.
+- Nested quoting broke Stage 1 edit commands before they wrote the intended files. I switched to direct patches and completed the edits.
+- I initially compared a pre/post daytime estimate limited to users with deliveries against the post-launch intent-to-treat estimate. I corrected the comparison by reporting the post-launch effect and the pre/post change for all assigned users, with the delivery-only estimate labeled as a sensitivity check.
+- The first brief-margin query failed its independent check on integer week filters. I cast the week parameter to text so integer weeks and the Post-launch option use the same SQL filter.
