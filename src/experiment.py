@@ -45,8 +45,30 @@ def analyze(db,script,save):
     compare(users,'Night AOV','night_gmv','Clustered ratio','night_orders')
     compare(users,'All-hours AOV','post_gmv','Clustered ratio','post_orders')
     weeks=db.sql(script('weekly')).df()
+    weekly_results=[]
+    columns=['metric','control','free_delivery','effect','low','high','p','method']
     for week,g in weeks.groupby('week'):
         compare(g,'Week '+str(week),'converted','Proportions')
+        weekly_results.append([week,'conversion',*results[-1][1:]])
+        for metric in ['night_orders','night_margin','all_hours_margin']:
+            compare(g,metric,metric)
+            weekly_results.append([week,*results.pop()])
+    lifts=pd.DataFrame(weekly_results,columns=['week',*columns])
+    save('weekly_lifts',lifts)
+    conversion=lifts[lifts.metric=='conversion']
+    trend=stats.linregress(conversion.week,conversion.effect)
+    halfwidth=stats.t.ppf(.975,len(conversion)-2)*trend.stderr
+    save('weekly_trend',pd.DataFrame([dict(slope=trend.slope,low=trend.slope-halfwidth,
+        high=trend.slope+halfwidth,p=trend.pvalue,df=len(conversion)-2)]))
+    # Symmetric two-factor decomposition of orders/user = participation * intensity.
+    means=users.groupby('experiment_group')[['conversion','night_orders']].mean()
+    means['intensity']=means.night_orders/means.conversion
+    diff=means.loc['free_delivery']-means.loc['control']
+    extensive=diff.conversion*means.intensity.mean()
+    intensive=diff.intensity*means.conversion.mean()
+    assert np.isclose(extensive+intensive,diff.night_orders)
+    save('frequency_decomposition',means.assign(participation_component=extensive,
+        intensity_component=intensive,total_lift=diff.night_orders).reset_index())
     weeks['slope_component']=(weeks.week-4.5)*weeks.converted/42
     slopes=weeks.groupby(['customer_id','experiment_group'],as_index=False).slope_component.sum()
     compare(slopes,'Weekly conversion slope','slope_component')
