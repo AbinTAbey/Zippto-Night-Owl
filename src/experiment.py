@@ -50,7 +50,7 @@ def analyze(db,script,save):
     for week,g in weeks.groupby('week'):
         compare(g,'Week '+str(week),'converted','Proportions')
         weekly_results.append([week,'conversion',*results[-1][1:]])
-        for metric in ['night_orders','night_margin','all_hours_margin']:
+        for metric in ['night_orders','night_before_fixed','all_before_fixed','night_margin','all_hours_margin']:
             compare(g,metric,metric)
             weekly_results.append([week,*results.pop()])
     lifts=pd.DataFrame(weekly_results,columns=['week',*columns])

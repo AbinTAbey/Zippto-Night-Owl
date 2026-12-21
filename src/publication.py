@@ -46,7 +46,7 @@ def weekly_page(pdf):
     fig=page('06  /  Weekly experiment','The fee waiver, week by week','Sources: sql/weekly.sql and report/weekly_lifts.csv   |   6')
     df=load('weekly_lifts').set_index(['week','metric'])
     metrics=[('conversion','Conversion (pp)',100,2),('night_orders','Night orders',1,3),
-             ('night_margin','Night margin (INR)',1,2),('all_hours_margin','All-hours margin (INR)',1,2)]
+             ('night_before_fixed','Night INR',1,2),('all_before_fixed','All INR',1,2),('night_margin','Night INR*',1,2),('all_hours_margin','All INR*',1,2)]
     rows=[]
     for week in range(1,9):
         row=[week]
@@ -56,8 +56,8 @@ def weekly_page(pdf):
             row.append(nums[0]+'\n['+nums[1]+', '+nums[2]+']')
         rows.append(row)
     fig.text(.09,.79,'Treatment minus control per assigned user, with pointwise 95% intervals.',fontsize=11)
-    grid(fig,[.065,.49,.87,.28],['Week']+[m[1] for m in metrics],rows,[.08,.22,.23,.22,.25],8,2.0)
-    for i,(key,label,scale,precision) in enumerate(metrics):
+    grid(fig,[.065,.49,.87,.28],['Week']+[m[1] for m in metrics],rows,[.06,.16,.15,.15,.16,.16,.16],7,2.0)
+    for i,(key,label,scale,precision) in enumerate(metrics[:4]):
         v=df.xs(key,level='metric')
         ax=fig.add_axes([.13+.46*(i%2),.281-.175*(i//2),.32,.09])
         ax.errorbar(v.index,v.effect*scale,yerr=[(v.effect-v.low)*scale,(v.high-v.effect)*scale],fmt='o-',color=TEAL,ms=3,capsize=2)
@@ -66,7 +66,7 @@ def weekly_page(pdf):
         ax.set_xticks(range(1,9))
         ax.tick_params(labelsize=8)
         ax.spines[['top','right']].set_visible(False)
-    fig.text(.09,.405,'All assigned users enter each week. Both margin measures include allocated shift costs.',fontsize=9)
+    fig.text(.09,.405,'Night and all-hours INR hold shifts fixed. *Accounting view includes allocated shifts.',fontsize=9)
     fig.text(.43,.065,'Week since launch',fontsize=9)
     finish(pdf,fig)
 
@@ -114,7 +114,7 @@ def publish():
              'Keep serving orders where the night shift is already paid for. Before renewing a shift, require credible demand to cover its fixed cost. Prioritize Bengaluru for a paid-delivery pilot.')
         para(fig,.662,'1   Orders pay for fulfillment. The shifts lose money.',
              f'Across {total.orders:,.0f} night deliveries, average contribution was INR {total.pre_fixed_per_order:.2f} before store costs and INR {total.cm_per_order:.2f} after them. Stores averaged {total.orders_per_night:.1f} orders per night against {total.break_even:.1f} needed at the observed mix.')
-        para(fig,.523,'2   The waiver reduced contribution per assigned user.',
+        para(fig,.523,'2   Holding shifts fixed, the waiver cost INR 7.75 per user.',
              f'{frequency} Over eight weeks, the all-hours contribution effect was INR {effect(var)} per assigned user with shifts held fixed.')
         para(fig,.383,'3   The weekly conversion advantage narrowed.',
              f'{trend} In weeks 7 and 8, the lift estimates were {100*e.loc["Week 7","effect"]:+.2f} and {100*e.loc["Week 8","effect"]:+.2f} points. Both intervals include zero.')
@@ -143,7 +143,7 @@ def publish():
         para(fig,.292,'Where the money goes',f'Gross GMV of INR {b.gmv:,.0f}, less discounts of {b.discount:,.0f} and refunds of {b.refunds:,.0f}, yields net goods sales. Retain 22% and add INR {b.collected_fees:,.0f} in fees after waivers of {b.fee_reduction:,.0f}. Deduct INR {b.rider:,.0f} for riders, {b.packaging:,.0f} for packaging and {b.allocated:,.0f} for store shifts.')
         para(fig,.133,'Accounting boundary','Refunds reverse goods sales at the goods margin rate. The cost sheet excludes corporate overhead. Complete city and hour-band bridges are in economics.csv.')
         finish(pdf,fig)
-        fig=page('03  /  Randomized trial','More night orders, lower margin','Sources: sql/users.sql, sql/weekly.sql, src/experiment.py and report/assignment.csv    |    3')
+        fig=page('03  /  Randomized trial','Waiver cost INR 7.75 per user','Sources: sql/users.sql, sql/weekly.sql, src/experiment.py and report/assignment.csv    |    3')
         para(fig,.80,'Primary endpoint: any night delivery',f'Control conversion was {conv.control:.2%} and free delivery conversion was {conv.free_delivery:.2%}. The difference of {effect(conv,100)} percentage points includes zero (p={conv.p:.3f}). All assigned users enter each arm denominator.')
         para(fig,.655,'Frequency, basket size and substitution',f'{frequency} Night gross AOV changed by INR {effect(e.loc["Night AOV"])}. Day orders per user changed by {effect(day)}.')
         weekly=e.loc[[f'Week {w}' for w in range(1,9)]]
@@ -155,13 +155,13 @@ def publish():
         finish(pdf,fig)
         fig=page('04  /  Experiment detail','Effects per assigned user','Sources: sql/users.sql, src/experiment.py and docs/data_dictionary.md    |    4')
         rows=[]
-        for label,key in [('Night orders','night_orders'),('Day orders','day_orders'),('Total orders','post_orders'),('Night margin (INR)','night_margin'),('Total margin (INR)','post_margin'),('Total before fixed (INR)','post_variable_margin')]:
+        for label,key in [('Night orders','night_orders'),('Day orders','day_orders'),('Total orders','post_orders'),('All, shifts held fixed','post_variable_margin'),('Night, shifts held fixed','night_variable_margin'),('Night, accounting view','night_margin'),('All, accounting view','post_margin')]:
             r=e.loc[key]
             rows.append([label,f'{r.control:.2f}',f'{r.free_delivery:.2f}',f'{r.effect:+.2f}',f'{r.low:+.2f} to {r.high:+.2f}'])
         ax=fig.add_axes([.09,.51,.82,.28]); ax.axis('off')
         tab=ax.table(cellText=rows,colLabels=['Outcome','Control','Free fee','Difference','95% CI'],colWidths=[.31,.14,.14,.16,.25],loc='center',cellLoc='left',colLoc='left')
         tab.auto_set_font_size(False); tab.set_fontsize(9); tab.scale(1,1.8)
-        para(fig,.47,'Reading the margin estimates','Total margin includes all hours and each order’s share of its store shift. Before-fixed margin holds the schedule constant. Both measures decline under free delivery. Estimates compare users by original randomized assignment, including users with zero orders.')
+        para(fig,.47,'Reading the margin estimates','The waiver reduced all-hours margin by INR 7.75 per assigned user (95% CI -13.93 to -1.57) with shifts held fixed. The accounting view assigns INR 45.70 per control user and INR 52.40 per treatment user to the same schedule. The difference transfers fixed cost between arms.')
         para(fig,.31,'Uncertainty','Intervals for user-level outcomes use Welch standard errors. For gross AOV, the ratio of arm revenue to orders uses a user-clustered delta interval. Conversion uses a two-proportion test. Full precision and p-values are in experiment.csv.')
         para(fig,.175,'Trend model and eight-week sensitivity',f'Fit a line to each user’s eight weekly conversion indicators and compare mean slopes by arm (Welch). Each user contributes one slope. Regressing the eight weekly lifts on week with an intercept gives {100*check.slope:.3f} pp/week (95% CI {100*check.low:.3f} to {100*check.high:.3f}, p={check.p:.4f}, 6 df). This check assumes independent weekly residuals.')
         finish(pdf,fig)

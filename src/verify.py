@@ -33,7 +33,7 @@ def verify(db,script,save):
         args=['data/clean/fact.parquet']+[a for v in filters for a in (v,v)]
         actual=db.execute(script('kpis'),args).fetchone()
         freq=sub.customer_id.value_counts()
-        expected=[len(sub),sub.gmv.sum(),sub.gmv.mean(),sub.margin.mean(),(freq>=2).mean(),(sub.delivered_minutes<=sub.promised_minutes).mean()]
+        expected=[len(sub),sub.gmv.sum(),sub.gmv.mean(),sub.variable_margin.mean(),(freq>=2).mean(),(sub.delivered_minutes<=sub.promised_minutes).mean()]
         for metric,x,y in zip(['orders','gmv','aov','margin','repeat','SLA'],expected,actual):
             checks.append([str(filters)+' '+metric,x,np.nan if y is None else y])
     qa=pd.DataFrame(checks,columns=['check','independent_pandas','sql'])
