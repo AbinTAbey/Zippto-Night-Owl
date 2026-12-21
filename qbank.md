@@ -1,0 +1,15 @@
+# Question bank
+
+Run each DuckDB query from the repository root. The answer column shows representative cleaned results and the linked CSV contains the full breakdown.
+
+| Question | Answer | Raw versus cleaned | SQL |
+|---|---|---|---|
+| Orders, GMV and AOV by city, IST band and week | 316,981 orders, INR 179,631,206 GMV, INR 566.69 AOV. [Full answer](report/qbank/01_orders.csv) | Gross basket before discounts and refunds. Repeated and test deliveries inflate raw GMV. | [01_orders.sql](sql/qbank/01_orders.sql) |
+| Refund and cancellation rates by city and IST band | Network refund rate 3.16%, cancellation rate 2.66%. [Full answer](report/qbank/02_refunds_cancels.csv) | Use normalized event rows for cancellations and linked refunds for delivered parents. Raw refund events cannot serve as parent counts. | [02_refunds_cancels.sql](sql/qbank/02_refunds_cancels.sql) |
+| On-time rate by city, night versus day | Day 66.55%, Night 80.31% [Full answer](report/qbank/03_on_time.csv) | Delivered and timed only. Raw duplicates weight deliveries multiple times and UTC shifts the band. | [03_on_time.sql](sql/qbank/03_on_time.sql) |
+| SAVE15 and NIGHT15 use by arm and band | NIGHT15 5,317 orders, SAVE15 51,673 orders [Full answer](report/qbank/04_promo.csv) | Count promo codes on unique delivered parents. Raw counts also include non-deliveries and duplicate events. | [04_promo.sql](sql/qbank/04_promo.sql) |
+| Orders per scheduled store-night and zero-order share | 32.75 orders per scheduled night, 0.00% zero-order nights. [Full answer](report/qbank/05_store_nights.csv) | Include every scheduled night even with zero orders. A raw order-only grouping omits empty shifts. | [05_store_nights.sql](sql/qbank/05_store_nights.sql) |
+| Best and worst stores and riders by on-time rate | RHYD053 71.8% (920), RGUR050 64.2% (938), SHYD03 69.4% (8,617), SGUR05 64.9% (7,315) [Full answer](report/qbank/06_best_worst.csv) | Use observed delivery times, preserve ties and report sample sizes. Raw repeats can change rankings. | [06_best_worst.sql](sql/qbank/06_best_worst.sql) |
+| 30-day repeat rate by arm | control 84.62% (15,472 eligible), free_delivery 84.26% (15,764 eligible) [Full answer](report/qbank/07_repeat.csv) | Cohort on first post-launch delivery with 30 observable days. Raw repeats can count the same delivery twice. | [07_repeat.sql](sql/qbank/07_repeat.sql) |
+| Night orders from new and existing customers | Existing at launch 29,343 [Full answer](report/qbank/08_new_existing.csv) | New means signed up on or after launch. Raw tests and mixed time zones distort counts. | [08_new_existing.sql](sql/qbank/08_new_existing.sql) |
+| Peak local hour and discount cost per order by city | Bengaluru 20:00, INR 11.83/order at peak, Gurugram 19:00, INR 11.72/order at peak, Hyderabad 19:00, INR 12.11/order at peak, Mumbai 20:00, INR 11.82/order at peak [Full answer](report/qbank/09_peak_discount.csv) | Rank by cleaned volume. Discount per order includes zero-discount deliveries. Raw UTC hours and duplicates can move peaks. | [09_peak_discount.sql](sql/qbank/09_peak_discount.sql) |
