@@ -134,10 +134,18 @@ def publish():
         para(fig,.14,'Window check',f'Night deliveries rise from zero before launch to {total.orders:,.0f} after launch. Agreement across duplicate UTC/app pairs independently checks the timezone interpretation.')
         finish(pdf,fig)
         fig=page('02  /  Unit economics','No city covered its night shifts','Sources: sql/economics.sql and sql/night.sql    |    2')
-        ax=fig.add_axes([.22,.55,.62,.23]); cities=n.drop('All cities')
-        ax.barh(cities.index,cities.cm_per_order,color=RUST);ax.barh(cities.index,cities.pre_fixed_per_order,color=TEAL)
-        ax.axvline(0,color=INK,lw=.7);ax.set_xlabel('INR per night order'); ax.spines[['top','right']].set_visible(False)
-        fig.text(.22,.50,'Rust: after store costs      Teal: before store costs',fontsize=9,color=INK)
+        cities=n.drop('All cities')
+        bands=load('economics')
+        matrix=bands.set_index(['band','city'])
+        rows=[]
+        for band in sorted(bands.band.unique()):
+            cells=[band]
+            for city in cities.index:
+                r=matrix.loc[(band,city)]
+                cells.append(f'{r.before_fixed/r.orders:.2f} / {r.cm_per_order:.2f}')
+            rows.append(cells)
+        fig.text(.09,.785,'INR per delivered order: before shifts / after shifts (accounting view)',fontsize=11)
+        grid(fig,[.07,.53,.86,.20],['IST band',*cities.index],rows,[.16,.21,.21,.21,.21],9,1.85)
         para(fig,.45,'The operating gap',f'Night contribution totaled INR {total.total_margin:,.0f}. Bengaluru came closest at INR {cities.loc["Bengaluru","cm_per_order"]:.2f} per order. At 25% lower fixed costs the network would still lose INR {abs(total.lower_cost_cm):.2f} per order. At 25% higher costs the loss would reach INR {abs(total.higher_cost_cm):.2f}.')
         b=load('economics').query("band=='00-04'").sum(numeric_only=True)
         para(fig,.292,'Where the money goes',f'Gross GMV of INR {b.gmv:,.0f}, less discounts of {b.discount:,.0f} and refunds of {b.refunds:,.0f}, yields net goods sales. Retain 22% and add INR {b.collected_fees:,.0f} in fees after waivers of {b.fee_reduction:,.0f}. Deduct INR {b.rider:,.0f} for riders, {b.packaging:,.0f} for packaging and {b.allocated:,.0f} for store shifts.')
