@@ -4,7 +4,10 @@ Analysis of Zippto's midnight-4 AM delivery launch (4 cities) and its randomized
 
 **Live dashboard:** https://zippto-night-owl-ubqeltouxyyfdxgtjnyqeu.streamlit.app/
 (Free Streamlit apps sleep when idle. If you see a "get this app back up" button, click it and wait about a minute.)
-**Report (PDF, includes the one-page CFO memo):** [report/findings.pdf](report/findings.pdf) · **CFO memo alone:** [report/cfo_memo.pdf](report/cfo_memo.pdf)
+
+**Report (PDF, includes the one-page CFO memo):** [report/findings.pdf](report/findings.pdf) · 
+
+**CFO memo alone:** [report/cfo_memo.pdf](report/cfo_memo.pdf)
 
 ## Headline
 - Night deliveries earned INR 45.87 per order before store shifts and lost INR 24.36 per order after them. No city covered its shifts; Bengaluru came closest at INR -4.69 per order.
