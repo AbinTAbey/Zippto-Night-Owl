@@ -163,7 +163,7 @@ def publish():
         tab.auto_set_font_size(False); tab.set_fontsize(9); tab.scale(1,1.8)
         para(fig,.47,'Reading the margin estimates','The waiver reduced all-hours margin by INR 7.75 per assigned user (95% CI -13.93 to -1.57) with shifts held fixed. The accounting view assigns INR 45.70 per control user and INR 52.40 per treatment user to the same schedule. The difference transfers fixed cost between arms.')
         para(fig,.31,'Uncertainty','Intervals for user-level outcomes use Welch standard errors. For gross AOV, the ratio of arm revenue to orders uses a user-clustered delta interval. Conversion uses a two-proportion test. Full precision and p-values are in experiment.csv.')
-        para(fig,.175,'Trend model and eight-week sensitivity',f'Fit a line to each user’s eight weekly conversion indicators and compare mean slopes by arm (Welch). Each user contributes one slope. Regressing the eight weekly lifts on week with an intercept gives {100*check.slope:.3f} pp/week (95% CI {100*check.low:.3f} to {100*check.high:.3f}, p={check.p:.4f}, 6 df). This check assumes independent weekly residuals.')
+        para(fig,.175,'Trend model and eight-week sensitivity',f'The user-level slope test (p={slope.p:.1e}) is primary because users were randomized. The eight-point weekly regression is the conservative check. Its linear slope is {100*check.slope:.3f} pp/week (95% CI {100*check.low:.3f} to {100*check.high:.3f}, p={check.p:.4f}, 6 df). This check assumes independent weekly residuals.')
         finish(pdf,fig)
         fig=page('05  /  Cost sensitivity','Night margin under four scenarios','Source: sql/goods_margin_sensitivity.sql and data/raw/cost_sheet.json   |   5')
         para(fig,.79,'Source of the base case',citation)
