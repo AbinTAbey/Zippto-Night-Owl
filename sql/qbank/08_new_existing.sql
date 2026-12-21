@@ -1,0 +1,1 @@
+select case when signup_date::date >= date '2026-09-28' then 'New since launch' else 'Existing at launch' end cohort,count(*) orders from read_parquet('data/clean/fact.parquet') join read_parquet('data/clean/customers.parquet') using(customer_id) where week>0 and band='00-04' group by 1 order by 1;

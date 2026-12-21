@@ -1,0 +1,2 @@
+with orders as (select *,lead(placed_ist) over(partition by customer_id order by placed_ist,order_id) next_order,row_number() over(partition by customer_id order by placed_ist,order_id) seq from read_parquet('data/clean/fact.parquet') where week>0)
+select experiment_group,count(*) eligible,avg(coalesce(next_order<=placed_ist+interval '30 days',false)::int) repeat_30d from orders where seq=1 and placed_ist+interval '30 days'<= (select max(placed_ist) from orders) group by 1 order by 1;

@@ -1,0 +1,1 @@
+select city,case when band='00-04' then 'Night' else 'Day' end period,count(delivered_minutes) measured,avg((delivered_minutes<=promised_minutes)::int) on_time from read_parquet('data/clean/fact.parquet') group by all order by 1,2;

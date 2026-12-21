@@ -1,0 +1,1 @@
+with hours as (select city,hour,count(*) orders,avg(discount) discount_per_order from read_parquet('data/clean/fact.parquet') group by all) select *,rank() over(partition by city order by orders desc) hour_rank from hours order by city,hour_rank,hour;

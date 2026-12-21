@@ -1,0 +1,1 @@
+select store_id,city,count(*) scheduled_nights,sum(orders) orders,avg(orders) orders_per_night,avg((orders=0)::int) zero_share from read_parquet('data/clean/store_nights.parquet') group by grouping sets ((city,store_id),(city),()) order by city nulls last,store_id nulls last;

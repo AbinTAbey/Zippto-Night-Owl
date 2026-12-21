@@ -1,0 +1,2 @@
+with entities as (select kind,id,count(delivered_minutes) measured,avg((delivered_minutes<=promised_minutes)::int) on_time from read_parquet('data/clean/fact.parquet'), lateral (values ('Store',store_id),('Rider',rider_id)) e(kind,id) group by all)
+select *,rank() over(partition by kind order by on_time desc) best_rank,rank() over(partition by kind order by on_time) worst_rank from entities qualify best_rank=1 or worst_rank=1 order by kind,best_rank,id;
