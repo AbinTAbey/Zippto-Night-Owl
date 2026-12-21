@@ -1,4 +1,6 @@
 # Contribution in INR
+
+Official Q6 excludes refund reversals and deducts all scheduled night shifts, including any with zero orders. The report and CFO memo use the refund-adjusted view, reversing linked refunds at the goods margin rate. See `sql/m3/q06.sql` and `report/m3_margin.csv` for Q6.
 Use delivered, non-test parent orders, attributed to placement in IST. The rider schedule joins on integer local hour. Packaging applies once even when a subsequent refund reverses part of the sale. The supplied 22% goods margin already represents retained merchandise revenue.
 
 1. Gross merchandise value is the original positive basket. Net goods sales = GMV − recorded discount − absolute linked refund.

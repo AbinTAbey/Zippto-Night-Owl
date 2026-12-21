@@ -114,7 +114,7 @@ def publish():
         para(fig,.802,'Hold expansion. Reassess each store at renewal.',
              'Keep serving orders where the night shift is already paid for. Before renewing a shift, require credible demand to cover its fixed cost. Review Gurugram and Hyderabad first: about 21 paid orders per shift against 38-40 needed.')
         para(fig,.662,'1   Orders pay for fulfillment. The shifts lose money.',
-             f'Across {total.orders:,.0f} night deliveries, average contribution was INR {total.pre_fixed_per_order:.2f} before store costs and INR {total.cm_per_order:.2f} after them. Stores averaged {total.orders_per_night:.1f} orders per night against {total.break_even:.1f} needed at the observed mix.')
+             f'Across {total.orders:,.0f} night deliveries, refund-adjusted contribution was INR {total.pre_fixed_per_order:.2f} before store costs and INR {total.cm_per_order:.2f} after them. Q6 excludes refund reversals and gives INR {load("m3_margin").set_index("period").loc["Night","margin"]:.2f}.')
         para(fig,.523,'2   Holding shifts fixed, the waiver cost INR 7.75 per user.',
              f'{frequency} Over eight weeks, the all-hours contribution effect was INR {effect(var)} per assigned user with shifts held fixed.')
         para(fig,.383,'3   The weekly conversion advantage narrowed.',
@@ -187,10 +187,20 @@ def publish():
         weekly_page(pdf)
         proxy_page(pdf)
         fig=page('08  /  Business questions','Answers to the twelve questions','Source: answers.md   |   8')
-        para(fig,.79,'Awaiting the original questions','Each slot is reserved for the supplied question, its answer, the SQL file and the assumptions used.')
+        fig.text(.09,.795,'Answers use the brief definitions. SQL and assumptions are in answers.md.',fontsize=10,color=INK)
         records=[line.strip('|').split('|') for line in Path('answers.md').read_text().splitlines() if line.startswith('| ') and line.split('|')[1].strip().isdigit()]
         assert len(records)==12
-        grid(fig,[.08,.18,.84,.46],['Slot','Question','Answer','SQL','Assumptions'],records,[.09,.28,.25,.15,.23],9,1.9)
+        y=.755
+        for record in records:
+            slot,question,answer,*_= [v.strip() for v in record]
+            question={'1':'Delivered orders after cleaning','2':'Net GMV by city','3':'Night order share',
+                      '4':'Night and day AOV','5':'Night and day on-time','6':'Night and day contribution',
+                      '7':'Lowest city night contribution','8':'Night customer repeat','9':'Refund share',
+                      '10':'Duplicate rows removed','11':'Raw UTC rows','12':'Night orders per assigned user'}[slot]
+            wrapped=fill(answer,85)
+            fig.text(.09,y,f'{slot}. {question}',fontsize=10,weight='bold',color=TEAL,va='top')
+            fig.text(.12,y-.021,wrapped,fontsize=8.5,color=INK,va='top',linespacing=1.15)
+            y-=.054+.014*wrapped.count('\n')
         finish(pdf,fig)
         fig=page('09  /  Randomisation','Assignment and pre-launch checks','Sources: assignment.csv, experiment.csv, time_check.csv and cleaning_log.csv   |   9')
         assignment=load('assignment')

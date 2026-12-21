@@ -1,0 +1,1 @@
+with f as(select city,count(*) n,sum(.22*(gmv-discount)+delivery_fee-rider_cost-packaging) v from read_parquet('data/clean/fact.parquet') where week>0 and band='00-04' group by 1), s as(select city,sum(fixed_cost) cost from read_parquet('data/clean/store_nights.parquet') group by 1) select city,(v-cost)/n margin from f join s using(city) order by margin;

@@ -1,0 +1,1 @@
+with u as(select customer_id,count(*) n,count(*) filter(where band='00-04') nights from read_parquet('data/clean/fact.parquet') where week>0 group by 1) select avg((nights>=2)::int) repeat_rate,avg((n>=2)::int) any_order_repeat from u where nights>0;

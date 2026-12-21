@@ -1,5 +1,7 @@
 # Zippto Night Owl: are late-night orders making or losing money?
 
+Dataset v1.1 (data files identical to v1), as specified in the supplied brief. The official answers and assumptions are in [answers.md](answers.md).
+
 Analysis of Zippto's midnight-4 AM delivery launch (4 cities) and its randomized free-delivery experiment, using about 300k orders over 16 weeks.
 
 **Live dashboard:** https://zippto-night-owl-ubqeltouxyyfdxgtjnyqeu.streamlit.app/
