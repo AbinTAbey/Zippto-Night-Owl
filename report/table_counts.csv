@@ -1,0 +1,7 @@
+table,raw_rows,normalized_rows
+cost_rider_by_hour,24,24
+customers,42000,42000
+experiment_assignment,42000,42000
+orders,340249,336547
+riders,240,240
+stores,28,28

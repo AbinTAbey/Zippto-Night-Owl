@@ -1,0 +1,32 @@
+issue,detection_query,rows_affected,fix,rationale
+Identical extra copies,select count(*)-(select count(*) from (select distinct * from orders)) from orders,1133,Collapse,Same payload
+Additional copies after city/time normalization,select (select count(*) from (select distinct * from orders))-count(*) from normalized,2569,Collapse,Require one semantically unique row per order_id or fail
+Noncanonical city,select count(*) from orders o join city_map m on o.city=m.raw_city where o.city<>m.city,102359,Map to city_map.city,Preserve stable city filters
+UTC events,"select count(*) from orders where right(created_at,1)='Z'",102224,Add 05:30,Explicit Z
+Naive app events,select count(*) from orders where source_system='app' and length(created_at)=19,238025,Interpret as IST,Source convention agrees on duplicate instants
+Unknown time/city,select count(*) from normalized where placed_ist is null or city is null,0,Inspect,All retained events need known hour and city
+Signed refunds,select count(*) from normalized where status='REFUNDED',10005,Attach once to parent,"Use original order date, no second fulfillment costs"
+Orphan or inconsistent refunds,select count(*) from normalized r left join normalized o on r.order_id=o.order_id||'-R' where r.status='REFUNDED' and (o.order_id is null or o.status!='DELIVERED' or o.customer_id!=r.customer_id or r.gmv>=0 or -r.gmv>o.gmv or r.placed_ist<o.placed_ist),0,Review,Validate parent and magnitude
+Test events,select count(*) from normalized where is_test,900,Exclude,Explicit source flag
+Non-test cancellations,select count(*) from normalized where status='CANCELLED' and not is_test,8661,Exclude,No fulfilled sale or supplied cancellation cost
+Orphan stores,select count(*) from normalized o anti join stores d using(store_id),0,Inspect,Avoid implicit join losses
+Duplicate key stores,select count(*)-count(distinct store_id) from stores,0,Inspect,Prevent fanout
+Orphan riders,select count(*) from normalized o anti join riders d using(rider_id),0,Inspect,Avoid implicit join losses
+Duplicate key riders,select count(*)-count(distinct rider_id) from riders,0,Inspect,Prevent fanout
+Orphan customers,select count(*) from normalized o anti join customers d using(customer_id),900,Inspect,Avoid implicit join losses
+Duplicate key customers,select count(*)-count(distinct customer_id) from customers,0,Inspect,Prevent fanout
+Orphan experiment_assignment,select count(*) from normalized o anti join experiment_assignment d using(customer_id),900,Inspect,Avoid implicit join losses
+Duplicate key experiment_assignment,select count(*)-count(distinct customer_id) from experiment_assignment,0,Inspect,Prevent fanout
+Multiple experiment arms,select count(*) from (select customer_id from experiment_assignment group by 1 having count(distinct experiment_group)>1),0,Inspect,Verify ITT identity
+Promo and discount disagreement,select count(*) from normalized where (promo_code is null)!=(discount=0),0,Inspect,Code presence versus funded discount
+NIGHT15 outside night,select count(*) from normalized where promo_code='NIGHT15' and hour(placed_ist)>=4,0,Retain observed charge,Campaign eligibility is unavailable
+Invalid amounts or durations,select count(*) from normalized where (status!='REFUNDED' and (gmv<=0 or discount>gmv)) or discount<0 or delivery_fee<0 or delivered_minutes<0 or promised_minutes<=0 or (status='DELIVERED' and delivered_minutes is null),168,Inspect,Negative elapsed time proxies for delivery before placement
+Order before signup,select count(*) from eligible e join customers c using(customer_id) where e.placed_ist::date<c.signup_date,0,Retain; flag in balance interpretation,Signup field may be inconsistent
+City differs from store,select count(*) from eligible e join stores s using(store_id) where e.city!=s.city,0,Inspect,Cross-check geography
+Fee inconsistent with night assignment,select count(*) from fact where week>0 and band='00-04' and delivery_fee!=case when experiment_group='control' then 25 else 0 end,0,Use actual fee and original assignment,Compliance check
+Night orders at disabled stores,select count(*) from fact f join stores using(store_id) where band='00-04' and not night_enabled,0,Retain orders; charge only enabled stores,Cost policy
+Refund exceeds discounted sale,select count(*) from fact where refund>gmv-discount,276,Retain signed adjustment,No discount reversal supplied
+Invalid amounts outside tests,select count(*) from normalized where not is_test and status!='REFUNDED' and (gmv<=0 or discount>gmv or delivered_minutes<0),0,Inspect,Locate errors surviving test exclusion
+Orphan customers outside tests,select count(*) from normalized o anti join customers c using(customer_id) where not o.is_test,0,Inspect,Distinguish test-only orphan keys
+Missing promo,select count(*) from orders where promo_code is null,280899,Retain,Blank denotes no recorded promotion
+Missing duration outside fulfilled sales,select count(*) from orders where delivered_minutes is null and status!='DELIVERED',18921,Exclude from SLA,No completed delivery

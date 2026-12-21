@@ -1,0 +1,9 @@
+data/raw/*
+!data/raw/.gitkeep
+*.duckdb
+__pycache__/
+.venv/
+.streamlit/secrets.toml
+*.pyc
+.pytest_cache/
+.env
