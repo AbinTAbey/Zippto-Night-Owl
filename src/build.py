@@ -97,7 +97,7 @@ rec=[]
 for label,source,predicate in stages:
     rec.append([label,*db.execute(f"select count(*),count(distinct order_id) filter(where status='DELIVERED'),sum(gmv),sum(gmv) filter(where status='DELIVERED') from {source} where {predicate}").fetchone()])
 save('reconciliation',pd.DataFrame(rec,columns=['stage','rows','delivered_ids','signed_face_value','gross_delivered_gmv']))
-for name in ['economics','night','night_checks','timing_diagnostics','goods_margin_sensitivity']:
+for name in ['economics','night','night_checks','timing_diagnostics','goods_margin_sensitivity','control_proxy']:
     save(name,query(script(name)))
 save('time_check',query("select week,count(*) orders,count(*) filter(where band='00-04') night_orders from fact group by 1 order by 1"))
 save('worked_order',query("select f.*, n.orders as shift_orders, n.fixed_cost as shift_cost from fact f join store_nights n using (store_id, service_date) where band='00-04' and experiment_group='free_delivery' and refund>0 and discount>0 order by order_id limit 1"))
