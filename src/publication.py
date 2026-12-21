@@ -111,7 +111,7 @@ def publish():
     with PdfPages(OUT/'cfo_memo.pdf') as pdf:
         fig=page('Decision memo   /   CFO','End the blanket night fee waiver','Sources: sql/night.sql, sql/users.sql, sql/weekly.sql & src/experiment.py   |   INR   |   1 / 1')
         para(fig,.802,'Hold expansion. Reassess each store at renewal.',
-             'Keep serving orders where the night shift is already paid for. Before renewing a shift, require credible demand to cover its fixed cost. Prioritize Bengaluru for a paid-delivery pilot.')
+             'Keep serving orders where the night shift is already paid for. Before renewing a shift, require credible demand to cover its fixed cost. Review Gurugram and Hyderabad first: about 21 paid orders per shift against 38-40 needed.')
         para(fig,.662,'1   Orders pay for fulfillment. The shifts lose money.',
              f'Across {total.orders:,.0f} night deliveries, average contribution was INR {total.pre_fixed_per_order:.2f} before store costs and INR {total.cm_per_order:.2f} after them. Stores averaged {total.orders_per_night:.1f} orders per night against {total.break_even:.1f} needed at the observed mix.')
         para(fig,.523,'2   Holding shifts fixed, the waiver cost INR 7.75 per user.',
