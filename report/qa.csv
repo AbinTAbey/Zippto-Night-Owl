@@ -1,0 +1,29 @@
+check,independent_pandas,sql,passed
+Post night orders,29343.0,29343.0,True
+Post night total contribution,-714893.0512000001,-714893.0511999996,True
+ITT conversion difference,0.0035309975322002363,0.0035309975322002363,True
+Fulfilled gross GMV,179631206.2,179631206.19999927,True
+"(None, None, None, None) orders",316981.0,316981.0,True
+"(None, None, None, None) gmv",179631206.2,179631206.20000005,True
+"(None, None, None, None) aov",566.6939223486581,566.6939223486582,True
+"(None, None, None, None) margin",83.98138130298031,83.98138130298014,True
+"(None, None, None, None) repeat",0.9324887191947241,0.9324887191947241,True
+"(None, None, None, None) SLA",0.6782299254529451,0.6782299254529451,True
+"('Mumbai', '00-04', 1, 'control') orders",495.0,495.0,True
+"('Mumbai', '00-04', 1, 'control') gmv",224220.26,224220.2599999999,True
+"('Mumbai', '00-04', 1, 'control') aov",452.9702222222222,452.970222222222,True
+"('Mumbai', '00-04', 1, 'control') margin",1.9668819624509046,1.966881962450905,True
+"('Mumbai', '00-04', 1, 'control') repeat",0.20099255583126552,0.20099255583126552,True
+"('Mumbai', '00-04', 1, 'control') SLA",0.7757575757575758,0.7757575757575758,True
+"('Bengaluru', '10-16', 0, None) orders",1933.0,1933.0,True
+"('Bengaluru', '10-16', 0, None) gmv",1133674.9100000001,1133674.9100000004,True
+"('Bengaluru', '10-16', 0, None) aov",586.4846921883084,586.4846921883085,True
+"('Bengaluru', '10-16', 0, None) margin",98.00959544749094,98.00959544749087,True
+"('Bengaluru', '10-16', 0, None) repeat",0.0895096921322691,0.0895096921322691,True
+"('Bengaluru', '10-16', 0, None) SLA",0.6549405069839628,0.6549405069839628,True
+"('Hyderabad', '00-04', -7, None) orders",0.0,0.0,True
+"('Hyderabad', '00-04', -7, None) gmv",0.0,0.0,True
+"('Hyderabad', '00-04', -7, None) aov",,,True
+"('Hyderabad', '00-04', -7, None) margin",,,True
+"('Hyderabad', '00-04', -7, None) repeat",,,True
+"('Hyderabad', '00-04', -7, None) SLA",,,True
