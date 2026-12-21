@@ -19,11 +19,11 @@ Network average in INR per post-launch night delivery. Fees, discounts, refunds,
 
 | Scenario | Goods margin | Before shifts | After shifts |
 |---|---:|---:|---:|
-| Literal brief (no COGS) | 100% | +397.90 | +327.67 |
+| No COGS (not economically meaningful) | 100% | +397.90 | +327.67 |
 | Lower margin | 18% | +27.82 | -42.42 |
 | Cost sheet | 22% | +45.87 | -24.36 |
 | Higher margin | 26% | +63.92 | -6.31 |
 
-Night orders cover variable costs in all four scenarios. At goods margins of 18%, 22% and 26%, the network loses money after store shifts. The sign reverses when the literal brief credits every rupee of net merchandise sales and omits the cost of goods sold.
+Night orders cover variable costs in all four scenarios. At goods margins of 18%, 22% and 26%, the network loses money after store shifts. The sign reverses when the literal brief credits every rupee of net merchandise sales and omits the cost of goods sold. The network breaks even at a goods margin of 27.40%, holding volume, fees and costs fixed.
 
 Source: `sql/goods_margin_sensitivity.sql`.

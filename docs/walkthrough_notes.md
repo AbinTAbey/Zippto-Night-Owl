@@ -5,6 +5,22 @@ Equivalent app and legacy records differ by 05:30 on their raw clocks. Removing 
 Store SHYD03 fulfilled 29 night deliveries on 2026-09-30. Its INR 2,300.00 shift therefore contributed INR 79.31 of cost to this delivery.
 
 Hyderabad, 2026-09-30 01:05:34 IST. Gross 273.44 less discount 41.02 less linked refund 87.50 yields net goods sales 144.92. Multiply by 22% for 31.88. Reference fee 25.00 less waiver 25.00 yields collected fee 0.00. Deduct rider 58.00 and packaging 7.00 for -33.12 before fixed costs. Charge 79.31 for its share of the shift: contribution -112.43. Full precision is retained until display. See report/worked_order.csv.
+## Average night order waterfall (INR)
+
+All 29,343 post-launch night deliveries. Each step divides a network total by delivered orders. Figures round only for display. Source: sql/economics.sql.
+
+| Step | Change | Running amount |
+|---|---:|---:|
+| Gross basket | +475.08 | 475.08 |
+| Discount | −10.84 | 464.24 |
+| Linked refund | −12.92 | 451.32 |
+| Cost of goods at the supplied margin | −352.03 | 99.29 |
+| Reference delivery fee | +25.00 | 124.29 |
+| Fee waived | −13.42 | 110.87 |
+| Rider | −58.00 | 52.87 |
+| Packaging | −7.00 | 45.87 |
+| Store shift | −70.23 | -24.36 |
+
 ## How could the experiment be wrong?
 - SRM and baseline selection: check report/assignment.csv city and overall, plus pre_orders and pre_gmv in experiment.csv. Equal counts do not prove unobserved balance. Use all assigned users including zero-order users.
 - Contamination: no dual-arm IDs or night fee/arm mismatches. Shared households, spillovers and store congestion are unobserved.
