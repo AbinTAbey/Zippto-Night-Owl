@@ -5,7 +5,7 @@ with night as (
 ), shifts as (
     select sum(fixed_cost) as cost from store_nights
 ), scenarios as (
-    select * from (values (1,'No COGS (not economically meaningful)',1.0),
+    select * from (values (1,'No-COGS strawman (not economically meaningful)',1.0),
                           (2,'Lower margin',0.18),
                           (4,'Higher margin',0.26)) v(seq,scenario,rate)
     union all select 3,'Cost sheet',rate from params

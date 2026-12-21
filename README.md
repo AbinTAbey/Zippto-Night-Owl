@@ -12,3 +12,7 @@ With Python 3.14 in an active virtual environment, run `bash run_all.sh /path/to
 - answers.md reserves the twelve original questions. Their text was absent from the archive. notebooks is reserved for optional exploration.
 
 See [deployment and publication](docs/deploy.md) for the exact Git commands and Cloud steps.
+
+[Live dashboard](https://zippto-night-owl-ubqeltouxyyfdxgtjnyqeu.streamlit.app/) · [Combined report](report/findings.pdf) · [CFO memo](report/cfo_memo.pdf) · [Question bank](qbank.md)
+
+The source ZIP contains orders with recorded promo codes. It contains no items table, promo master, question file or README.

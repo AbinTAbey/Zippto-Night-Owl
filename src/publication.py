@@ -93,7 +93,7 @@ def publish():
     threshold=scenarios.break_even_goods_margin.iloc[0]
     sensitivity=[[r.scenario,f'{r.rate:.0%}',f'{r.before_shift:+.2f}',f'{r.after_shift:+.2f}'] for r in scenarios.itertuples()]
     titles=['Scenario','Goods margin','Before shifts','After shifts']
-    citation='data/raw/cost_sheet.json, line 2, sets gross_margin_on_goods to 0.22. Line 5 specifies the revenue formula. Applying the rate to linked refunds is an accounting assumption.'
+    citation='The notes field of data/raw/cost_sheet.json specifies 22% x (GMV - discount) + delivery fee and charges every enabled store-night since launch. Applying the rate to linked refunds is an accounting assumption.'
     conclusion='Night orders cover variable costs in all four scenarios. At goods margins of 18%, 22% and 26%, the network loses money after store shifts. The sign reverses when the literal brief credits every rupee of net merchandise sales and omits the cost of goods sold.'
     conclusion+=f' The network breaks even at a goods margin of {threshold:.2%}, holding volume, fees and costs fixed.'
     heading='## Goods margin sensitivity'
@@ -101,7 +101,8 @@ def publish():
     body=doc.read_text(encoding='utf8').split(heading)[0].rstrip()
     lines=['','',heading,'',citation,'','Network average in INR per post-launch night delivery. Fees, discounts, refunds, fulfillment costs and the shift schedule are identical across rows.','','| '+' | '.join(titles)+' |','|---|---:|---:|---:|']
     lines+=['| '+' | '.join(record)+' |' for record in sensitivity]
-    lines+=['',conclusion,'','Source: `sql/goods_margin_sensitivity.sql`.','']
+    lines+=['',conclusion,'','The schedule covers 16 enabled stores x 56 nights = 896 store-nights.','',
+            'Source: `sql/goods_margin_sensitivity.sql` and `report/night.csv`.','']
     doc.write_text(body+'\n'.join(lines),encoding='utf8')
     frequency=f'Free delivery added {freq.effect:.4f} night orders per assigned user (95% CI {freq.low:.4f} to {freq.high:.4f}, p={freq.p:.2e}).'
     trend=f'Weekly conversion lift declined by {abs(slope.effect)*100:.3f} percentage points per week (signed slope {slope.effect*100:.3f}, 95% CI {100*slope.low:.3f} to {100*slope.high:.3f}, p={slope.p:.2e}).'
@@ -203,13 +204,33 @@ def publish():
         para(fig,.38,'Assignment integrity',f'{dual} users appeared in both arms. No reassignment or exclusions were needed. None of the sample-ratio or testable baseline checks failed at the 5% level. Balance on unmeasured covariates is unknown.')
         para(fig,.23,'Difference in differences',f'Compare each assigned user’s change in daytime order count across the two eight-week windows. Treatment minus control change was {effect(did)} orders per user (Welch p={did.p:.3f}). The interval allows a small shift in either direction.')
         finish(pdf,fig)
+        fig=page('10  /  Novelty and daytime demand','Night order volumes converged','Sources: sql/night_volume.sql, sql/bonus_a.sql and report/experiment.csv   |   10')
+        weekly=load('night_volume').pivot(index='study_week',columns='experiment_group',values='orders')
+        ax=fig.add_axes([.14,.54,.73,.23])
+        for arm,label,color in [('control','Control',INK),('free_delivery','Free delivery',TEAL)]:
+            ax.plot(weekly.index,weekly[arm],marker='o',label=label,color=color)
+        ax.legend(frameon=False)
+        ax.set(xlabel='Study week',ylabel='Delivered night orders',xticks=weekly.index)
+        ax.spines[['top','right']].set_visible(False)
+        bonus=load('bonus_a').set_index('cohort')
+        active=bonus.loc['Night active']; other=bonus.loc['Other users']
+        itt=bonus.loc['Post-launch ITT']; did=bonus.loc['Pre/post DiD']
+        baseline=bonus.loc['free_delivery','pre_day_per_user']-bonus.loc['control','pre_day_per_user']
+        para(fig,.46,'Daytime orders by subsequent night activity',
+             f'The {int(active.users):,} night-active users averaged {active.pre_day_per_user:.3f} daytime orders before launch and {active.post_day_per_user:.3f} after. Other users averaged {other.pre_day_per_user:.3f} and {other.post_day_per_user:.3f}. Night activity is measured after assignment, so this split is descriptive and subject to selection.')
+        para(fig,.275,'Randomized daytime effects',
+             f'Post-launch ITT was {itt.effect:+.3f} daytime orders per assigned user (95% CI {itt.low:+.3f} to {itt.high:+.3f}). Pre/post difference-in-differences was {did.effect:+.4f} (95% CI {did.low:+.3f} to {did.high:+.3f}). The treatment arm started {abs(baseline):.4f} orders per user below control, which explains the gap.')
+        restricted=bonus.loc['Pre/post DiD, any delivery']
+        para(fig,.135,'Sensitivity to excluding zero-order users',
+             f'Restricting to users with any delivery gives {restricted.effect:+.4f} (95% CI {restricted.low:+.3f} to {restricted.high:+.3f}). The restriction can select on post-launch behavior.')
+        finish(pdf,fig)
     combined=PdfWriter()
     combined.append(findings)
     combined.append(OUT/'cfo_memo.pdf')
     combined.write(OUT/'findings.pdf')
     combined.close()
     pages=PdfReader(OUT/'findings.pdf').pages
-    assert len(pages)==10 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
+    assert len(pages)==11 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
     row=load('worked_order').iloc[0]
     notes=f"""# Walkthrough
 ## Why normalize before deduplication?

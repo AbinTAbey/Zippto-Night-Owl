@@ -13,17 +13,19 @@ See sql/clean.sql, sql/economics.sql, sql/night.sql and sql/users.sql. The full 
 
 ## Goods margin sensitivity
 
-data/raw/cost_sheet.json, line 2, sets gross_margin_on_goods to 0.22. Line 5 specifies the revenue formula. Applying the rate to linked refunds is an accounting assumption.
+The notes field of data/raw/cost_sheet.json specifies 22% x (GMV - discount) + delivery fee and charges every enabled store-night since launch. Applying the rate to linked refunds is an accounting assumption.
 
 Network average in INR per post-launch night delivery. Fees, discounts, refunds, fulfillment costs and the shift schedule are identical across rows.
 
 | Scenario | Goods margin | Before shifts | After shifts |
 |---|---:|---:|---:|
-| No COGS (not economically meaningful) | 100% | +397.90 | +327.67 |
+| No-COGS strawman (not economically meaningful) | 100% | +397.90 | +327.67 |
 | Lower margin | 18% | +27.82 | -42.42 |
 | Cost sheet | 22% | +45.87 | -24.36 |
 | Higher margin | 26% | +63.92 | -6.31 |
 
 Night orders cover variable costs in all four scenarios. At goods margins of 18%, 22% and 26%, the network loses money after store shifts. The sign reverses when the literal brief credits every rupee of net merchandise sales and omits the cost of goods sold. The network breaks even at a goods margin of 27.40%, holding volume, fees and costs fixed.
 
-Source: `sql/goods_margin_sensitivity.sql`.
+The schedule covers 16 enabled stores x 56 nights = 896 store-nights.
+
+Source: `sql/goods_margin_sensitivity.sql` and `report/night.csv`.
