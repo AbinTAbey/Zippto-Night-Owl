@@ -103,6 +103,8 @@ save('time_check',query("select week,count(*) orders,count(*) filter(where band=
 save('worked_order',query("select f.*, n.orders as shift_orders, n.fixed_cost as shift_cost from fact f join store_nights n using (store_id, service_date) where band='00-04' and experiment_group='free_delivery' and refund>0 and discount>0 order by order_id limit 1"))
 from experiment import analyze
 analyze(db,script,save)
+from stage1 import refresh
+refresh(db)
 from verify import verify
 verify(db,script,save)
 from publication import publish
