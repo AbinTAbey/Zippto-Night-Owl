@@ -42,6 +42,7 @@ def analyze(db,script,save):
     compare(users,'Night conversion','conversion','Proportions')
     for field in ['night_orders','day_orders','post_orders','night_margin','post_margin','post_variable_margin','night_variable_margin','pre_orders','pre_gmv','day_change']:
         compare(users,field,field)
+    compare(users,'Pre AOV','pre_gmv','Clustered ratio','pre_orders')
     compare(users,'Night AOV','night_gmv','Clustered ratio','night_orders')
     compare(users,'All-hours AOV','post_gmv','Clustered ratio','post_orders')
     weeks=db.sql(script('weekly')).df()

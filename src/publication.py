@@ -183,13 +183,25 @@ def publish():
         assert len(records)==12
         grid(fig,[.08,.18,.84,.46],['Slot','Question','Answer','SQL','Assumptions'],records,[.09,.28,.25,.15,.23],9,1.9)
         finish(pdf,fig)
+        fig=page('09  /  Randomisation','Assignment and pre-launch checks','Sources: assignment.csv, experiment.csv, time_check.csv and cleaning_log.csv   |   9')
+        assignment=load('assignment')
+        rows=[[r.city,r.control,r.free_delivery,f'{r.chi_square:.3f}',f'{r.p:.3f}'] for r in assignment.itertuples()]
+        grid(fig,[.08,.61,.84,.15],['City','Control','Free delivery','Chi-square','p'],rows,[.25,.18,.21,.18,.18],9,1.6)
+        fig.text(.09,.79,'Sample-ratio tests against equal allocation (one degree of freedom).',fontsize=10)
+        pre=e.loc['pre_orders']; aov=e.loc['Pre AOV']; did=e.loc['day_change']
+        before=t[t.week<=0]
+        dual=int(load('cleaning_log').set_index('issue').loc['Multiple experiment arms','rows_affected'])
+        para(fig,.56,'Pre-launch balance',f'Orders per assigned user were {pre.control:.3f} in control and {pre.free_delivery:.3f} in treatment (p={pre.p:.3f}). Gross AOV was INR {aov.control:.2f} and {aov.free_delivery:.2f}, respectively (user-clustered ratio test, p={aov.p:.3f}). There were {before.night_orders.sum():,} night deliveries among {before.orders.sum():,} pre-launch deliveries. Both arms had zero night share, so a night-share test is uninformative.')
+        para(fig,.38,'Assignment integrity',f'{dual} users appeared in both arms. No reassignment or exclusions were needed. None of the sample-ratio or testable baseline checks failed at the 5% level. Balance on unmeasured covariates is unknown.')
+        para(fig,.23,'Difference in differences',f'Compare each assigned user’s change in daytime order count across the two eight-week windows. Treatment minus control change was {effect(did)} orders per user (Welch p={did.p:.3f}). The interval allows a small shift in either direction.')
+        finish(pdf,fig)
     combined=PdfWriter()
     combined.append(findings)
     combined.append(OUT/'cfo_memo.pdf')
     combined.write(OUT/'findings.pdf')
     combined.close()
     pages=PdfReader(OUT/'findings.pdf').pages
-    assert len(pages)==9 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
+    assert len(pages)==10 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
     row=load('worked_order').iloc[0]
     notes=f"""# Walkthrough
 ## Why normalize before deduplication?
