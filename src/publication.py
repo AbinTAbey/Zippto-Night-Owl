@@ -108,6 +108,29 @@ def forecast_page(pdf):
     finish(pdf,fig)
 
 
+def forecast_sensitivity_page(pdf):
+    fig=page('12  /  Forecast sensitivity','What if recent demand is the baseline?',
+             'Sources: report/forecast_sensitivity.csv and src/forecast.py   |   12')
+    data=load('forecast_sensitivity')
+    waived=data[data.scenario=='Waiver continues'].set_index('geography')
+    paid=data[data.scenario=='Waiver ends'].set_index('geography')
+    gain=paid.margin_after_shifts-waived.margin_after_shifts
+    rows=[]
+    for geo in waived.index:
+        rows.append([geo,f'{waived.loc[geo,"orders"]:,.0f}',f'{paid.loc[geo,"orders"]:,.0f}',
+                     f'{waived.loc[geo,"margin_after_shifts"]:,.0f}',f'{paid.loc[geo,"margin_after_shifts"]:,.0f}'])
+    fig.text(.09,.795,'Weeks 17-20 using average weekly arm rates from study weeks 13-16.',fontsize=10,color=INK)
+    fig.text(.09,.758,'Refund-adjusted contribution after shifts, in INR.',fontsize=10,color=INK)
+    grid(fig,[.065,.46,.87,.26],['Market','Waived\norders','Paid\norders','Waived\nmargin','Paid\nmargin'],
+         rows,[.24,.17,.17,.21,.21],9,2.05)
+    better='every city and the network' if (gain>0).all() else 'the network'
+    para(fig,.39,'Ending the waiver still improves projected contribution',
+         f'The paid scenario is ahead in {better}. The network improves by INR {gain.loc["Network"]:,.0f} over four weeks, with the same shift schedule.')
+    para(fig,.25,'Assumptions',
+         'The paid scenario applies control demand to everyone. The waiver scenario applies the free-delivery rate to everyone. Both use the same per-order refund treatment as the main forecast.')
+    finish(pdf,fig)
+
+
 def publish():
     n=load('night').set_index('city')
     total=n.loc['All cities']
@@ -260,21 +283,27 @@ def publish():
              f'Restricting to users with any delivery gives {restricted.effect:+.4f} (95% CI {restricted.low:+.3f} to {restricted.high:+.3f}). The restriction can select on post-launch behavior.')
         finish(pdf,fig)
         forecast_page(pdf)
+        forecast_sensitivity_page(pdf)
     combined=PdfWriter()
     combined.append(findings)
     combined.append(OUT/'cfo_memo.pdf')
     combined.write(OUT/'findings.pdf')
     combined.close()
     pages=PdfReader(OUT/'findings.pdf').pages
-    assert len(pages)==12 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
+    assert len(pages)==13 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
     row=load('worked_order').iloc[0]
     notes=f"""# Walkthrough
 ## Why normalize before deduplication?
-Equivalent app and legacy records differ by 05:30 on their raw clocks. Removing exact repeats alone leaves 2,569 semantic extras. Normalize city and time, collapse identical business fields, then require unique IDs. Across the launch boundary, creation-time night orders rise from zero to {total.orders:,.0f}. Delivery crossing midnight never switches the cohort.
+Convert UTC timestamps to IST and standardize city names before comparing records. This lets one delivery logged in two representations count once. After removing exact copies, normalization collapses 2,569 additional rows. City spelling variants contribute to that count. Use creation time to place each delivery in its hour band.
 ## Worked delivery {row.order_id}
 Store {row.store_id} fulfilled {row.shift_orders} night deliveries on {row.service_date}. Its INR {row.shift_cost:,.2f} shift therefore contributed INR {row.shift_cost/row.shift_orders:.2f} of cost to this delivery.
 
-{row.city}, {row.placed_ist} IST. Gross {row.gmv:.2f} less discount {row.discount:.2f} less linked refund {row.refund:.2f} yields net goods sales {row.gmv-row.discount-row.refund:.2f}. Multiply by 22% for {row.goods_revenue:.2f}. Reference fee {row.reference_fee:.2f} less waiver {row.fee_difference:.2f} yields collected fee {row.delivery_fee:.2f}. Deduct rider {row.rider_cost:.2f} and packaging {row.packaging:.2f} for {row.variable_margin:.2f} before fixed costs. Charge {row.allocated_fixed:.2f} for its share of the shift: contribution {row.margin:.2f}. Full precision is retained until display. See report/worked_order.csv.
+{row.city}, {row.placed_ist} IST. All amounts below are INR. See [worked order](../report/worked_order.csv).
+
+1. Subtract the {row.discount:.2f} discount and {row.refund:.2f} linked refund from the {row.gmv:.2f} basket to get {row.gmv-row.discount-row.refund:.2f} in net goods sales.
+2. Retain 22% of net goods sales ({row.goods_revenue:.2f}) and add the collected fee ({row.delivery_fee:.2f} after the waiver).
+3. Deduct rider cost ({row.rider_cost:.2f}) and packaging ({row.packaging:.2f}) to get {row.variable_margin:.2f} before shifts.
+4. Deduct this order's share of the store shift ({row.allocated_fixed:.2f}) to get {row.margin:.2f} in refund-adjusted contribution. Q6 separately uses the brief definition, which omits refund reversals.
 ## Average night order waterfall (INR)
 
 All {int(b.orders):,} post-launch night deliveries. Each step divides a network total by delivered orders. Figures round only for display. Source: sql/economics.sql.
@@ -294,6 +323,7 @@ All {int(b.orders):,} post-launch night deliveries. Each step divides a network 
 ## How could the experiment be wrong?
 - SRM and baseline selection: check report/assignment.csv city and overall, plus pre_orders and pre_gmv in experiment.csv. Equal counts do not prove unobserved balance. Use all assigned users including zero-order users.
 - Contamination: no dual-arm IDs or night fee/arm mismatches. Shared households, spillovers and store congestion are unobserved.
+- Policy transfer: the trial compares assigned cohorts. The paid forecast assumes formerly waived users behave like controls, since nobody in the trial had the waiver withdrawn.
 - Novelty: weekly conversion slope declines. There is no follow-up beyond eight weeks. Weekly intervals are pointwise; primary inference is cumulative night conversion.
 - Selection and power: AOV is order-weighted. Resample-equivalent delta inference clusters on user. Conditional baskets may change composition. City slices are smaller and exploratory. Secondary p-values are unadjusted.
 - Substitution: day orders show {effect(day)} per assigned user; pre/post daytime difference-in-differences is {effect(e.loc['day_change'])}. Neither resolves small displacement.
