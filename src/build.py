@@ -110,6 +110,8 @@ verify(db,script,save)
 from publication import publish
 from m3 import build_answers
 build_answers(db)
+from forecast import build_forecast
+build_forecast(db)
 publish()
 print('Verified build complete.')
 

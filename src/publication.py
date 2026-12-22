@@ -83,6 +83,31 @@ def proxy_page(pdf):
     para(fig,.17,'How to read the split','Orders per assigned user equal participation times orders per active user. Multiply each arm difference by the other factor’s two-arm average to split the interaction equally. Active users are selected after assignment, so this arithmetic cannot identify individual habit changes.')
     finish(pdf,fig)
 
+def forecast_page(pdf):
+    fig=page('11  /  Demand forecast','Four weeks of night demand','Sources: sql/forecast.sql and src/forecast.py   |   11')
+    forecast=load('forecast')
+    scenarios=forecast[(forecast.geography=='Network')&(forecast.period=='Four weeks')]
+    ax=fig.add_axes([.08,.49,.84,.31])
+    ax.imshow(plt.imread(OUT/'forecast.png'))
+    ax.axis('off')
+    rows=[[r.scenario,f'{r.orders:,.0f}',f'{r.orders_p10:,.0f} to {r.orders_p90:,.0f}',
+           f'{r.margin_before_shifts:,.0f}',f'{r.margin_after_shifts:,.0f}'] for r in scenarios.itertuples()]
+    grid(fig,[.07,.374,.86,.1],['Scenario','Orders','80% order PI','Before shifts','After shifts'],rows,[.24,.16,.22,.19,.19],9,1.7)
+    meta=load('forecast_metadata').iloc[0]
+    scores=load('forecast_backtest').query("geography=='Network'").pivot(index='model',columns='method',values='wape')
+    score_text=', '.join(f'{m} {scores.loc[m,"Fixed origin"]:.2%} / {scores.loc[m,"Rolling origin"]:.2%}' for m in ['Naive','Last-four mean','Linear trend','Damped trend'])
+    selection=('No model beat naive on either check.' if (scores.drop('Naive')>=scores.loc['Naive']).all().all()
+               else 'Selection requires beating naive on both checks.')
+    para(fig,.34,'Backtest WAPE, fixed origin / rolling origin',
+         f'{score_text}. Selected {meta.selected.lower()}. {selection}')
+    fixed=scenarios.shift_cost.iloc[0]
+    para(fig,.23,'Contribution in INR, with refund reversals',
+         f'Scale the arm rate to each city population. Status quo uses observed arm sizes. Fees are INR 0 and 25 for free and paid orders. All scenarios deduct INR {fixed:,.0f} in scheduled shifts.')
+    para(fig,.145,'Forecast limits',
+         f'{int(meta.history_weeks)} observed weeks. No clear weekday pattern (p={meta.weekday_p:.2f}). Arms nearly met by week 16. Nobody had a waiver withdrawn. Intervals exclude uncertainty about withdrawing the waiver.')
+    finish(pdf,fig)
+
+
 def publish():
     n=load('night').set_index('city')
     total=n.loc['All cities']
@@ -234,13 +259,14 @@ def publish():
         para(fig,.135,'Sensitivity to excluding zero-order users',
              f'Restricting to users with any delivery gives {restricted.effect:+.4f} (95% CI {restricted.low:+.3f} to {restricted.high:+.3f}). The restriction can select on post-launch behavior.')
         finish(pdf,fig)
+        forecast_page(pdf)
     combined=PdfWriter()
     combined.append(findings)
     combined.append(OUT/'cfo_memo.pdf')
     combined.write(OUT/'findings.pdf')
     combined.close()
     pages=PdfReader(OUT/'findings.pdf').pages
-    assert len(pages)==11 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
+    assert len(pages)==12 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
     row=load('worked_order').iloc[0]
     notes=f"""# Walkthrough
 ## Why normalize before deduplication?

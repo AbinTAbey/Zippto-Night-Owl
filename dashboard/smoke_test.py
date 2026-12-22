@@ -5,7 +5,8 @@ from streamlit.testing.v1 import AppTest
 root=Path(__file__).resolve().parents[1]
 app=AppTest.from_file(str(root/'dashboard/app.py'),default_timeout=90).run()
 assert not app.exception,app.exception
-assert [s.label for s in app.selectbox]==['City','Hour band (IST)','Launch-relative week','Experiment group']
+assert [s.label for s in app.sidebar.selectbox]==['City','Hour band (IST)','Launch-relative week','Experiment group']
+assert [tab.label for tab in app.tabs]==['Operating review','Demand forecast']
 assert app.metric[3].label=='Margin / order (before shifts)'
 assert app.expander[0].label=='Inspect individual orders'
 def check(values):
@@ -20,20 +21,20 @@ def check(values):
     assert [tile.value for tile in app.metric]==display
 check([None]*4)
 for i,v in enumerate(['Mumbai','00-04','1','control']):
-    app.selectbox[i].set_value(v)
+    app.sidebar.selectbox[i].set_value(v)
 app.run()
 assert not app.exception,app.exception
 check(['Mumbai','00-04','1','control'])
 detail=app.dataframe[0].value
 assert len(detail)>0 and set(detail.city)=={'Mumbai'} and set(detail.band)=={'00-04'}
 assert set(detail.experiment_group)=={'control'} and detail.order_id.is_unique
-app.selectbox[2].set_value('-7')
+app.sidebar.selectbox[2].set_value('-7')
 app.run()
 assert not app.exception,app.exception
 check(['Mumbai','00-04','-7','control'])
 for band,brief in [('00-04','-21.52 INR'),('Day','+97.17 INR')]:
     filters=[None,band,'Post-launch',None]
-    for selectbox,value in zip(app.selectbox,filters,strict=True):
+    for selectbox,value in zip(app.sidebar.selectbox,filters,strict=True):
         selectbox.set_value(value)
     app.run()
     assert not app.exception,app.exception
