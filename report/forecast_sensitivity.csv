@@ -1,0 +1,11 @@
+scenario,geography,model,window,refund_treatment,orders,margin_before_shifts,shift_cost,margin_after_shifts
+Waiver continues,Network,Last-four mean,Weeks 13-16,Refund-adjusted,14791.473984985967,509022.29022460425,1030400.0,-521377.70977539575
+Waiver continues,Bengaluru,Last-four mean,Weeks 13-16,Refund-adjusted,4893.698139214334,173864.11775956204,257600.0,-83735.88224043796
+Waiver continues,Gurugram,Last-four mean,Weeks 13-16,Refund-adjusted,2771.405470635559,93719.39876059719,257600.0,-163880.6012394028
+Waiver continues,Hyderabad,Last-four mean,Weeks 13-16,Refund-adjusted,2473.3265360880064,85233.70708181306,257600.0,-172366.29291818693
+Waiver continues,Mumbai,Last-four mean,Weeks 13-16,Refund-adjusted,4653.043839048067,156205.06662263197,257600.0,-101394.93337736803
+Waiver ends,Network,Last-four mean,Weeks 13-16,Refund-adjusted,13766.315521291548,814029.1853805081,1030400.0,-216370.81461949192
+Waiver ends,Bengaluru,Last-four mean,Weeks 13-16,Refund-adjusted,4793.352437140048,281929.6366297215,257600.0,24329.6366297215
+Waiver ends,Gurugram,Last-four mean,Weeks 13-16,Refund-adjusted,2366.3080568720384,137380.44067640847,257600.0,-120219.55932359153
+Waiver ends,Hyderabad,Last-four mean,Weeks 13-16,Refund-adjusted,2428.697400160815,148391.9957219395,257600.0,-109208.00427806051
+Waiver ends,Mumbai,Last-four mean,Weeks 13-16,Refund-adjusted,4177.957627118644,246327.11235243862,257600.0,-11272.88764756138

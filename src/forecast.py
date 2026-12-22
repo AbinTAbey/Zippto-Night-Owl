@@ -61,6 +61,7 @@ def build_forecast(db):
     selected=min(candidates,key=fixed_scores.get) if candidates else 'Naive'
 
     future=predict(rates,selected,4)
+    sensitivity_rates=predict(rates,'Last-four mean',4).sum(axis=0)
     errors=rates[4:]-predict(rates[:4],selected,4)
     # Center residuals around the chosen point forecast, keeping each week together.
     errors-=errors.mean(axis=0)
@@ -71,6 +72,7 @@ def build_forecast(db):
     city_index=stratum.index.get_level_values('city')
     arms=stratum.index.get_level_values('experiment_group')
     records=[]
+    sensitivity=[]
     for scenario,fees in SCENARIOS.items():
         target=exposure if scenario=='Status quo' else city_exposure
         active=arms.isin(fees)
@@ -78,6 +80,13 @@ def build_forecast(db):
         for geo in ['Network',*cities]:
             mask=active & ((city_index==geo) if geo!='Network' else True)
             cost=stratum.loc[mask].groupby('city').cost_per_night.first().sum()*7
+            if scenario!='Status quo':
+                sensitivity_orders=sensitivity_rates[mask]*target[mask]
+                sensitivity_before=sensitivity_orders @ contribution[mask]
+                sensitivity.append(dict(scenario=scenario,geography=geo,model='Last-four mean',
+                    window='Weeks 13-16',refund_treatment='Refund-adjusted',
+                    orders=sensitivity_orders.sum(),margin_before_shifts=sensitivity_before,
+                    shift_cost=4*cost,margin_after_shifts=sensitivity_before-4*cost))
             point=future[:,mask]*target[mask]
             simulations=draws[:,:,mask]*target[mask]
             weekly_orders=point.sum(axis=1)
@@ -102,6 +111,7 @@ def build_forecast(db):
         for field in ['orders','margin_before_shifts','shift_cost','margin_after_shifts']:
             assert np.isclose(network_row[field],group.loc[group.geography!='Network',field].sum())
     forecast.to_csv(OUT/'forecast.csv',index=False)
+    pd.DataFrame(sensitivity).to_csv(OUT/'forecast_sensitivity.csv',index=False)
     pd.DataFrame(future,index=pd.Index(range(17,21),name='week'),columns=stratum.index).stack(keys).rename(
         'orders_per_assigned_user').reset_index().to_csv(OUT/'forecast_arm_rates.csv',index=False)
     projected_daily=forecast[forecast.period!='Four weeks'].loc[:,['scenario','geography','period','orders']].rename(columns={'period':'week'})

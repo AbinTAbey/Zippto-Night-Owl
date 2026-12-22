@@ -10,4 +10,6 @@ For universal waiver or paid delivery, each city's arm rate is multiplied by the
 
 The 80% model-based intervals use percentile bounds from resampling the four fixed-origin holdout residual vectors, centered by city and arm around the final point forecast. Each vector preserves contemporaneous dependence across cities and arms. Future week draws are independent. Four-week endpoints come from simulated totals. With only eight weeks of history, the residual sample is small and coverage is unvalidated. There was no clear day-of-week pattern and arm volumes converged by week 16. Nobody in the experiment had the waiver withdrawn. The paid scenario assumes the control arm's rate and order mix transfer to formerly treated users. The intervals exclude that policy uncertainty.
 
+The [last-four-week sensitivity](../report/forecast_sensitivity.csv) uses mean arm rates from weeks 13–16 with the same refund-adjusted margin and shift schedule. Ending the waiver still improves projected contribution in each city and network-wide.
+
 [Weekly and four-week forecasts](../report/forecast.csv) · [Daily projections](../report/forecast_daily.csv) · [Arm rates](../report/forecast_arm_rates.csv) · [Daily history](../report/forecast_history_daily.csv) · [Weekly history](../report/forecast_history_weekly.csv) · [Chart](../report/forecast.png)
