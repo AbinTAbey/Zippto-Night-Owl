@@ -62,7 +62,8 @@ def build_forecast(db):
 
     future=predict(rates,selected,4)
     errors=rates[4:]-predict(rates[:4],selected,4)
-    # Resample whole weekly residual vectors to preserve city and arm co-movement.
+    # Center residuals around the chosen point forecast, keeping each week together.
+    errors-=errors.mean(axis=0)
     rng=np.random.default_rng(2026)
     draws=np.maximum(future+errors[rng.integers(0,4,size=(10000,4))],0)
     city_exposure=stratum.assigned.groupby('city').transform('sum').to_numpy()
