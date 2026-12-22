@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 app=AppTest.from_file(str(root/'dashboard/app.py'),default_timeout=90).run()
 assert not app.exception,app.exception
 assert [s.label for s in app.sidebar.selectbox]==['City','Hour band (IST)','Launch-relative week','Experiment group']
-assert [tab.label for tab in app.tabs]==['Operating review','Demand forecast']
+assert [tab.label for tab in app.tabs]==['Operating review','Demand forecast','Ask the Data']
 assert app.metric[3].label=='Margin / order (before shifts)'
 assert app.expander[0].label=='Inspect individual orders'
 def check(values):

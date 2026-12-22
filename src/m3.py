@@ -32,6 +32,29 @@ ASSUMPTIONS = [
 ]
 
 
+def format_answer(i, rows):
+    if i==1:
+        answer=f'{rows[0][0]:,}'
+    elif i==2:
+        answer=', '.join(f'{city} {value:,.2f}' for city,value in rows)
+    elif i==3:
+        answer=f'{rows[0][0]:.2%}'
+    elif i in (4,5,9):
+        answer=', '.join(f'{label} {value:,.2f}' if i==4 else f'{label} {value:.2%}' for label,value in rows)
+    elif i==6:
+        answer=', '.join(f'{label} {margin:.2f} (before shifts {before:.2f})' for label,_,before,margin in rows)
+    elif i==7:
+        answer=f'{rows[0][0]} {rows[0][1]:.2f}'
+    elif i==8:
+        answer=f'{rows[0][0]:.2%}, alternative any-hour repeat {rows[0][1]:.2%}'
+    elif i in (10,11):
+        answer=f'{int(rows[0][0]):,}'
+    else:
+        treatment,control,lift=rows[0]
+        answer=f'{treatment:.4f} vs {control:.4f}, lift {lift:.2%}'
+    return answer
+
+
 def build_answers(db):
     lines=['# Business questions', '',
            '| Slot | Question | Answer | SQL | Assumptions |',
@@ -39,27 +62,10 @@ def build_answers(db):
     for i,(question,assumption) in enumerate(zip(QUESTIONS,ASSUMPTIONS,strict=True),1):
         path=Path(f'sql/m3/q{i:02}.sql')
         rows=db.execute(path.read_text(encoding='utf8')).fetchall()
-        if i==1:
-            answer=f'{rows[0][0]:,}'
-        elif i==2:
-            answer=', '.join(f'{city} {value:,.2f}' for city,value in rows)
-        elif i==3:
-            answer=f'{rows[0][0]:.2%}'
-        elif i in (4,5,9):
-            answer=', '.join(f'{label} {value:,.2f}' if i==4 else f'{label} {value:.2%}' for label,value in rows)
-        elif i==6:
+        if i==6:
             import pandas as pd
             pd.DataFrame(rows,columns=['period','orders','before_shift','margin']).to_csv('report/m3_margin.csv',index=False)
-            answer=', '.join(f'{label} {margin:.2f} (before shifts {before:.2f})' for label,_,before,margin in rows)
-        elif i==7:
-            answer=f'{rows[0][0]} {rows[0][1]:.2f}'
-        elif i==8:
-            answer=f'{rows[0][0]:.2%}, alternative any-hour repeat {rows[0][1]:.2%}'
-        elif i in (10,11):
-            answer=f'{rows[0][0]:,}'
-        else:
-            treatment,control,lift=rows[0]
-            answer=f'{treatment:.4f} vs {control:.4f}, lift {lift:.2%}'
+        answer=format_answer(i,rows)
         lines.append(f'| {i} | {question} | {answer} | [q{i:02}]({path.as_posix()}) | {assumption} |')
     Path('answers.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 

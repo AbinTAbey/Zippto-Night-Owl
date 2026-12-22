@@ -3,6 +3,7 @@ import duckdb
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from ask_data import show_ask_data
 
 ROOT=Path(__file__).resolve().parents[1]
 file=str(ROOT/'data/clean/fact.parquet')
@@ -24,7 +25,7 @@ def show_forecast():
     st.plotly_chart(chart,width='stretch')
     st.caption('Margins include refund reversals. Order ranges are 80% model intervals. The paid scenario assumes control-like behavior and the ranges exclude uncertainty about withdrawing the waiver.')
 
-overview,forecast=st.tabs(['Operating review','Demand forecast'])
+overview,forecast,ask=st.tabs(['Operating review','Demand forecast','Ask the Data'])
 with overview:
     st.title('Night Owl operating review')
     st.caption('Delivered orders by creation time in IST. Amounts in INR. Week 1 starts on launch day, 28 September 2026.')
@@ -63,3 +64,5 @@ with overview:
     conn.close()
 with forecast:
     show_forecast()
+with ask:
+    show_ask_data(ROOT)
