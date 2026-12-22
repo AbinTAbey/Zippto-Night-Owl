@@ -1,0 +1,41 @@
+geography,model,method,wape
+Network,Naive,Fixed origin,0.008963585434173669
+Network,Naive,Rolling origin,0.015406162464985995
+Bengaluru,Naive,Fixed origin,0.012799339388934764
+Bengaluru,Naive,Rolling origin,0.023534269199009084
+Gurugram,Naive,Fixed origin,0.02765874561745228
+Gurugram,Naive,Rolling origin,0.038176860148032725
+Hyderabad,Naive,Fixed origin,0.026519787841697267
+Hyderabad,Naive,Rolling origin,0.026519787841697267
+Mumbai,Naive,Fixed origin,0.033046627433227706
+Mumbai,Naive,Rolling origin,0.02693526482571299
+Network,Last-four mean,Fixed origin,0.05483193277310924
+Network,Last-four mean,Rolling origin,0.02496498599439776
+Bengaluru,Last-four mean,Fixed origin,0.07886044591246903
+Bengaluru,Last-four mean,Rolling origin,0.04361065235342697
+Gurugram,Last-four mean,Fixed origin,0.04090377873003506
+Gurugram,Last-four mean,Rolling origin,0.0329178028827425
+Hyderabad,Last-four mean,Fixed origin,0.06487148102815178
+Hyderabad,Last-four mean,Rolling origin,0.032027743778049775
+Mumbai,Last-four mean,Fixed origin,0.031009506564056134
+Mumbai,Last-four mean,Rolling origin,0.03095291987324581
+Network,Linear trend,Fixed origin,0.07211484593837536
+Network,Linear trend,Rolling origin,0.03309290382819788
+Bengaluru,Linear trend,Fixed origin,0.08100743187448387
+Bengaluru,Linear trend,Rolling origin,0.03861822185521611
+Gurugram,Linear trend,Fixed origin,0.06832878846903004
+Gurugram,Linear trend,Rolling origin,0.04026564268091341
+Hyderabad,Linear trend,Fixed origin,0.10485516115871049
+Hyderabad,Linear trend,Rolling origin,0.046484428124574886
+Mumbai,Linear trend,Fixed origin,0.1258035310095066
+Mumbai,Linear trend,Rolling origin,0.05637435598956649
+Network,Damped trend,Fixed origin,0.04477050980392158
+Network,Damped trend,Rolling origin,0.02826597305588907
+Bengaluru,Damped trend,Fixed origin,0.04657189099917426
+Bengaluru,Damped trend,Rolling origin,0.03229965396563257
+Gurugram,Damped trend,Fixed origin,0.06242144137125037
+Gurugram,Damped trend,Rolling origin,0.039401932958613835
+Hyderabad,Damped trend,Fixed origin,0.0682960424316603
+Hyderabad,Damped trend,Rolling origin,0.042410289289114105
+Mumbai,Damped trend,Fixed origin,0.09202600271616118
+Mumbai,Damped trend,Rolling origin,0.051241134751773124
