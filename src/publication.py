@@ -131,6 +131,15 @@ def forecast_sensitivity_page(pdf):
     finish(pdf,fig)
 
 
+def ai_judgment_page(pdf):
+    title, *paragraphs = Path('docs/ai_judgment.md').read_text(encoding='utf8').strip().split('\n\n')
+    fig = page('13  /  M7', title.removeprefix('# '), 'Source: docs/ai_judgment.md   |   13')
+    for y, paragraph in zip([.79, .635, .42, .175], paragraphs, strict=True):
+        heading, body = paragraph.split(': ', 1)
+        para(fig, y, heading + ':', body, width=80)
+    finish(pdf, fig)
+
+
 def publish():
     n=load('night').set_index('city')
     total=n.loc['All cities']
@@ -284,13 +293,14 @@ def publish():
         finish(pdf,fig)
         forecast_page(pdf)
         forecast_sensitivity_page(pdf)
+        ai_judgment_page(pdf)
     combined=PdfWriter()
     combined.append(findings)
     combined.append(OUT/'cfo_memo.pdf')
     combined.write(OUT/'findings.pdf')
     combined.close()
     pages=PdfReader(OUT/'findings.pdf').pages
-    assert len(pages)==13 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
+    assert len(pages)==14 and pages[-1].extract_text()==PdfReader(OUT/'cfo_memo.pdf').pages[0].extract_text()
     row=load('worked_order').iloc[0]
     notes=f"""# Walkthrough
 ## Why normalize before deduplication?

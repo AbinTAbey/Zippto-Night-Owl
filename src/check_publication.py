@@ -26,7 +26,11 @@ def verify_publication(root):
 
     combined = PdfReader(report/'findings.pdf').pages
     memo = PdfReader(report/'cfo_memo.pdf').pages
-    assert len(combined)==13 and len(memo)==1
+    assert len(combined)==14 and len(memo)==1
+    judgment = (root/'docs/ai_judgment.md').read_text(encoding='utf8').removeprefix('# ')
+    judgment_page = combined[-2].extract_text()
+    body = '\n'.join(line for line in judgment_page.splitlines() if not line.startswith('Source:'))
+    assert normalized(judgment) in normalized(body)
     assert normalized(combined[-1].extract_text())==normalized(memo[0].extract_text())
     figures = pd.read_csv(report/'night.csv').set_index('city').loc['All cities']
     trial = pd.read_csv(report/'experiment.csv').set_index('metric').loc['post_variable_margin']
